@@ -1,0 +1,25 @@
+# Next.js
+node_modules
+.next
+out
+build
+dist
+
+# Env
+.env
+.env*.local
+
+# Debug / OS
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+*.pem
+
+# IDE
+.idea
+.vscode
+
+# TypeScript
+next-env.d.ts
+*.tsbuildinfo

@@ -1,0 +1,17 @@
+RUN THIS IN CURSOR TERMINAL (not the AI chat)
+
+1. Press:  Ctrl + `
+   (that's Control and the backtick key — opens the bottom Terminal panel)
+
+2. Copy-paste this entire line, then press Enter:
+
+cd "/home/md-alamin-haque/Desktop/Fitness Club Global" && ./start-local.sh
+
+3. Wait until you see:  ✓ Ready
+
+4. In Chrome/Firefox open:  http://localhost:3000
+
+WHY the AI cannot start it for you:
+Cursor's agent runs servers in an isolated network.
+Your browser uses the real localhost — so you get ERR_CONNECTION_REFUSED
+until YOU start the server in the Terminal panel above.
