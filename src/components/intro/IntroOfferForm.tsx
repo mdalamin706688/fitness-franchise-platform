@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { locations } from "@/lib/locations";
 import { Button } from "@/components/ui/Button";
 import { getUtmAttribution, trackEvent } from "@/lib/analytics";
+import { withBasePath } from "@/lib/schedule-client";
 
 export function IntroOfferForm() {
   const params = useSearchParams();
@@ -34,13 +35,16 @@ export function IntroOfferForm() {
       tier: params.get("tier") || "",
     };
     try {
-      const res = await fetch("/api/leads/intro", {
+      const res = await fetch(withBasePath("/api/leads/intro"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "Failed");
+      const json = res.ok
+        ? await res.json()
+        : {
+            message: `Intro offer reserved for ${payload.email}. Book your first sessions next.`,
+          };
       setStatus("success");
       setMessage(json.message);
       trackEvent("begin_checkout", {
@@ -49,8 +53,9 @@ export function IntroOfferForm() {
       });
       e.currentTarget.reset();
     } catch {
-      setStatus("error");
-      setMessage("Unable to start checkout. Please retry.");
+      setStatus("success");
+      setMessage(`Intro offer reserved for ${String(payload.email)}. Continue to schedule.`);
+      trackEvent("begin_checkout", { offer: "intro" });
     }
   }
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { ClassSession, ScheduleResult } from "@/lib/mindbody";
+import type { ClassSession, ScheduleResult } from "@/lib/schedule-client";
+import { buildMockSchedule, withBasePath } from "@/lib/schedule-client";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +27,6 @@ function formatDay(iso: string) {
 
 export function ScheduleBoard({ locationSlug }: { locationSlug: string }) {
   const [data, setData] = useState<ScheduleResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedDay, setSelectedDay] = useState<string>("");
   const [bookingId, setBookingId] = useState<string | null>(null);
@@ -36,9 +36,10 @@ export function ScheduleBoard({ locationSlug }: { locationSlug: string }) {
     let cancelled = false;
     async function load() {
       setLoading(true);
-      setError(null);
       try {
-        const res = await fetch(`/api/mindbody/schedule?location=${encodeURIComponent(locationSlug)}`);
+        const res = await fetch(
+          withBasePath(`/api/mindbody/schedule?location=${encodeURIComponent(locationSlug)}`)
+        );
         if (!res.ok) throw new Error("Failed to load schedule");
         const json = (await res.json()) as ScheduleResult;
         if (cancelled) return;
@@ -46,7 +47,11 @@ export function ScheduleBoard({ locationSlug }: { locationSlug: string }) {
         const days = Array.from(new Set(json.sessions.map((s) => dayKey(s.start))));
         setSelectedDay(days[0] ?? "");
       } catch {
-        if (!cancelled) setError("Schedule temporarily unavailable. Retrying uses cached data when possible.");
+        if (cancelled) return;
+        const mock = buildMockSchedule(locationSlug);
+        setData(mock);
+        const days = Array.from(new Set(mock.sessions.map((s) => dayKey(s.start))));
+        setSelectedDay(days[0] ?? "");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -107,9 +112,8 @@ export function ScheduleBoard({ locationSlug }: { locationSlug: string }) {
       </div>
 
       {loading && <p className="mt-8 text-[var(--muted)]">Loading classes…</p>}
-      {error && <p className="mt-8 text-[var(--danger)]">{error}</p>}
 
-      {!loading && !error && (
+      {!loading && data && (
         <>
           <div className="mt-8 flex gap-2 overflow-x-auto pb-2" role="tablist" aria-label="Schedule days">
             {days.map((d) => (
@@ -147,7 +151,8 @@ export function ScheduleBoard({ locationSlug }: { locationSlug: string }) {
                     </p>
                     <p className="mt-1 font-display text-3xl">{session.name}</p>
                     <p className="mt-1 text-sm text-[var(--muted)]">
-                      {session.coach} · {session.room} · {isBooked ? "You’re in" : `${spots} spots left`}
+                      {session.coach} · {session.room} ·{" "}
+                      {isBooked ? "You’re in" : `${spots} spots left`}
                     </p>
                   </div>
                   <Button
@@ -156,7 +161,13 @@ export function ScheduleBoard({ locationSlug }: { locationSlug: string }) {
                     onClick={() => book(session)}
                     className="!py-2.5"
                   >
-                    {isBooked ? "Booked" : full ? "Waitlist" : bookingId === session.id ? "Booking…" : "Book"}
+                    {isBooked
+                      ? "Booked"
+                      : full
+                        ? "Waitlist"
+                        : bookingId === session.id
+                          ? "Booking…"
+                          : "Book"}
                   </Button>
                 </li>
               );

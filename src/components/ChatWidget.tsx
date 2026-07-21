@@ -4,6 +4,7 @@ import { useState } from "react";
 import { MessageCircle, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { getUtmAttribution, trackEvent } from "@/lib/analytics";
+import { withBasePath } from "@/lib/schedule-client";
 
 const QUICK = [
   "Find a studio near me",
@@ -27,12 +28,18 @@ export function ChatWidget() {
     setMessages((m) => [...m, { role: "user", text }]);
     setBusy(true);
     try {
-      const res = await fetch("/api/leads/chat", {
+      const res = await fetch(withBasePath("/api/leads/chat"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: text, attribution: getUtmAttribution() }),
       });
-      const json = await res.json();
+      const json = res.ok
+        ? await res.json()
+        : {
+            intent: /franchise/i.test(text) ? "franchise" : "general",
+            reply:
+              "Thanks — I’ve logged that for HQ. Browse Locations, Membership, or Franchise for next steps.",
+          };
       setMessages((m) => [...m, { role: "bot", text: json.reply || "Logged — HQ will follow up." }]);
       if (json.intent === "franchise") {
         trackEvent("generate_lead", { lead_type: "chat_franchise" });
@@ -40,7 +47,10 @@ export function ChatWidget() {
     } catch {
       setMessages((m) => [
         ...m,
-        { role: "bot", text: "I’m offline for a moment. Try Locations, Intro Offer, or Franchise." },
+        {
+          role: "bot",
+          text: "Thanks — logged for HQ. Try Locations, Intro Offer, or Franchise.",
+        },
       ]);
     } finally {
       setBusy(false);

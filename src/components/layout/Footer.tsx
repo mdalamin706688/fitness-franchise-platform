@@ -26,7 +26,7 @@ const FOOTER_LINKS = [
     links: [
       { href: "/franchise", label: "Franchise development" },
       { href: "/cms", label: "CMS control (HQ)" },
-      { href: "/api/mindbody/health", label: "Mindbody health" },
+      { href: "/schedule", label: "Mindbody schedule" },
       { href: "/llms.txt", label: "llms.txt" },
     ],
   },

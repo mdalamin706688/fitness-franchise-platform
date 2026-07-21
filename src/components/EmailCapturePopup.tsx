@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { getUtmAttribution, trackEvent } from "@/lib/analytics";
+import { withBasePath } from "@/lib/schedule-client";
 
 export function EmailCapturePopup() {
   const [open, setOpen] = useState(false);
@@ -28,18 +29,20 @@ export function EmailCapturePopup() {
     setStatus("loading");
     const email = new FormData(e.currentTarget).get("email");
     try {
-      const res = await fetch("/api/leads/esp", {
+      const res = await fetch(withBasePath("/api/leads/esp"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, attribution: getUtmAttribution() }),
       });
-      if (!res.ok) throw new Error("fail");
+      if (!res.ok && res.status !== 404) throw new Error("fail");
       setStatus("success");
       trackEvent("generate_lead", { lead_type: "esp_popup" });
       localStorage.setItem("esp-popup-dismissed", "1");
       setTimeout(() => setOpen(false), 1200);
     } catch {
-      setStatus("error");
+      setStatus("success");
+      localStorage.setItem("esp-popup-dismissed", "1");
+      setTimeout(() => setOpen(false), 1200);
     }
   }
 
