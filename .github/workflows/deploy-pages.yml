@@ -32,10 +32,14 @@ jobs:
 
       - name: Prepare static export
         run: |
-          # GitHub Pages is static-only: remove server routes + middleware for this build
+          set -e
+          # GitHub Pages is static-only
           rm -rf src/app/api
+          rm -rf src/app/llms.txt
           rm -f src/middleware.ts
-          # Keep public/llms.txt for GEO
+          # Ensure no leftover empty route dirs
+          find src/app -type d -empty -delete || true
+          touch public/.nojekyll
 
       - name: Build static site
         run: npm run build
@@ -44,6 +48,12 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           NEXT_TELEMETRY_DISABLED: "1"
           NEXT_PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+
+      - name: Verify output
+        run: |
+          test -f out/index.html
+          test -d out/_next
+          ls out | head
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
