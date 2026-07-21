@@ -25,9 +25,12 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
 
-      - name: Build
+      - name: Build static site
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
-          MINDBODY_USE_SANDBOX: "false"
-          NEXT_PUBLIC_SITE_URL: "https://mdalamin706688.github.io/fitness-franchise-platform"
+          GITHUB_PAGES: "true"
+          CI: "true"
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+          NEXT_PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}

@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
-    "build:pages": "GITHUB_PAGES=true next build",
-    "start": "next start -p 3000",
+    "build:pages": "NEXT_PUBLIC_BASE_PATH=/fitness-franchise-platform next build",
+    "start": "npx serve out -p 3000",
     "lint": "next lint"
   },
   "dependencies": {

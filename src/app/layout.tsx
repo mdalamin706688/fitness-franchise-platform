@@ -5,6 +5,7 @@ import { PromoBanner } from "@/components/layout/PromoBanner";
 import { ChatWidget } from "@/components/ChatWidget";
 import { EmailCapturePopup } from "@/components/EmailCapturePopup";
 import { TrackingProvider } from "@/components/tracking/TrackingProvider";
+import { UtmCapture } from "@/components/tracking/UtmCapture";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ChatWidget />
         <EmailCapturePopup />
         <TrackingProvider />
+        <UtmCapture />
       </body>
     </html>
   );
