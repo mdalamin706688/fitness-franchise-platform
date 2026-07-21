@@ -23,3 +23,6 @@ yarn-error.log*
 # TypeScript
 next-env.d.ts
 *.tsbuildinfo
+
+# Local debug
+.ci-debug
