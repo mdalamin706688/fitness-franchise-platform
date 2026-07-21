@@ -4,6 +4,8 @@ import { blogPosts } from "@/lib/blog";
 import { getPublishedLandings } from "@/lib/cms";
 import { SITE } from "@/lib/site";
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "",
